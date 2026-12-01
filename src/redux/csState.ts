@@ -286,7 +286,7 @@ export const makeSelectPvStates = () => {
     }
     if (same) return lastResult;
 
-    // Pif something changed, rebuild
+    // If something changed, rebuild
     const result: PvArrayResults = {};
     const effective: string[] = [];
     const entries: (FullPvState | undefined)[] = [];
