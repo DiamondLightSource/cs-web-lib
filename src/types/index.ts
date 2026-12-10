@@ -5,6 +5,9 @@ export type { Font } from "./font";
 export { FontStyle } from "./font";
 export { BorderStyle } from "./border";
 export type { Border } from "./border";
+export { type Plt, newPlt } from "./plt";
+export { newTrace } from "./trace";
+export { newAxis } from "./axis";
 export {
   type DType,
   type DtypeValues,
