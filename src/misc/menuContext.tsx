@@ -120,8 +120,6 @@ export const ContextMenuProvider = ({
         onClose={close}
         anchorReference="anchorPosition"
         anchorPosition={menu ? { top: menu.y, left: menu.x } : undefined}
-        // Right-clicking the backdrop closes the menu rather than
-        // showing the browser menu over the top of it.
         onContextMenu={(e: React.MouseEvent): void => {
           e.preventDefault();
           close();
