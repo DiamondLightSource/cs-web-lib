@@ -23,7 +23,7 @@ cs-web-lib does not contain the full suite of features and widgets provided by P
 | Monitors          | Byte Monitor      | &#9989;  |                     |
 |                   | LED               | &#9989;  |                     |
 |                   | Linear Meter      | &#9989;  |                     |
-|                   | Multi State LED   | &#10060; | Add later           |
+|                   | Multi State LED   | &#10060; |                     |
 |                   | Meter             | &#9989;  |                     |
 |                   | Progress Bar      | &#9989;  |                     |
 |                   | Symbol            | &#9989;  |                     |
@@ -41,7 +41,7 @@ cs-web-lib does not contain the full suite of features and widgets provided by P
 |                   | Radio Button      | &#9989;  |                     |
 |                   | Scaled Slider     | &#9989;  |                     |
 |                   | Scrollbar         | &#10060; | Add later           |
-|                   | Slide Button      | &#10060; | Add later (date unknown, low priority) |
+|                   | Slide Button      | &#10060; |                     |
 |                   | Spinner           | &#10060; | Add later (date unknown, low priority) |
 |                   | Text Entry        | &#9989;  |                     |
 |                   | Thumbwheel        | &#10060; | Add later (date unknown, low priority) |
