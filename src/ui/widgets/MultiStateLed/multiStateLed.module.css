@@ -1,0 +1,19 @@
+.MultiStateLed {
+  width: 11px;
+  height: 11px;
+  background-color: #ff0fff;
+}
+
+.MultiStateLed.undefined,
+.MultiStateLed.invalid,
+.MultiStateLed.changing {
+  background-color: #ffffff;
+}
+
+.MultiStateLed.warning {
+  background-color: #eeee00;
+}
+
+.MultiStateLed.alarm {
+  background-color: #ee0000;
+}

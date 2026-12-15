@@ -16,7 +16,8 @@ import {
   opiParseColor,
   opiParseString,
   opiParseMacros,
-  opiParseBoolean
+  opiParseBoolean,
+  opiParseNumber
 } from "./opiParser";
 import { xml2js, ElementCompact } from "xml-js";
 import log from "loglevel";
@@ -76,6 +77,7 @@ const BOB_WIDGET_MAPPING: { [key: string]: any } = {
   label: "label",
   led: "led",
   linearmeter: "linearmeter",
+  multi_state_led: "multistateled",
   textupdate: "readback",
   textentry: "input",
   picture: "image",
@@ -262,10 +264,11 @@ function bobParseFile(props: any): OpiFile {
  * @param props
  */
 function bobParsePoints(props: any): Points {
-  const points: Array<Point> = [];
-  props.point.forEach((point: any) => {
+  // If only one point, we are passed an object instead
+  // of an array
+  const points: Array<Point> = toArray(props?.point).map((point: any) => {
     const pointData = point._attributes;
-    points.push(newPoint(Number(pointData["x"]), Number(pointData["y"])));
+    return newPoint(Number(pointData["x"]), Number(pointData["y"]));
   });
   return newPoints(points);
 }
@@ -405,6 +408,16 @@ function bobParseColorMap(props: any): string {
 export function bobParseColorBar(props: any): ColorBar {
   const parsedProps = parseChildProps(props?.color_bar, BOB_SIMPLE_PARSERS);
   return newColorBar(parsedProps);
+}
+
+/**
+ * Parses props for the states of a multi state LED
+ * @param props
+ */
+export function bobParseStates(props: any): any[] {
+  return toArray(props?.states?.state).map((state: any) =>
+    parseChildProps(state, BOB_SIMPLE_PARSERS)
+  );
 }
 
 /**
@@ -606,6 +619,8 @@ export const BOB_SIMPLE_PARSERS: ParserDict = {
   showIndex: ["show_index", opiParseBoolean],
   showValue: ["show_value", opiParseBoolean],
   fallbackSymbol: ["fallback_symbol", opiParseString],
+  fallbackLabel: ["fallback_label", opiParseString],
+  fallbackColor: ["fallback_color", opiParseColor],
   rotation: ["rotation", bobParseNumber],
   styleOpt: ["style", bobParseNumber],
   lineColor: ["line_color", opiParseColor],
@@ -679,7 +694,8 @@ export const BOB_SIMPLE_PARSERS: ParserDict = {
   activeTab: ["active_tab", bobParseNumber],
   editable: ["editable", opiParseBoolean],
   onImage: ["on_image", opiParseString],
-  offImage: ["off_image", opiParseString]
+  offImage: ["off_image", opiParseString],
+  value: ["value", opiParseNumber]
 };
 
 export const BOB_COMPLEX_PARSERS: ComplexParserDict = {
@@ -691,7 +707,8 @@ export const BOB_COMPLEX_PARSERS: ComplexParserDict = {
   file: bobParseFile,
   xAxis: bobParseXAxis,
   colorBar: bobParseColorBar,
-  colorMap: bobParseColorMap
+  colorMap: bobParseColorMap,
+  states: bobParseStates
 };
 
 export async function parseBob(

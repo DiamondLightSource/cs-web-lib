@@ -29,6 +29,7 @@ export { Line } from "./Line/line";
 export { LinearMeter } from "./LinearMeter/linearMeter";
 export { MenuButton } from "./MenuButton/menuButton";
 export { MenuMux } from "./MenuMux/menuMux";
+export { MultiStateLED } from "./MultiStateLed/multiStateLed";
 export { Polygon } from "./Polygon/polygon";
 export { ProgressBar } from "./ProgressBar/progressBar";
 export { Tank } from "./Tank/tank";

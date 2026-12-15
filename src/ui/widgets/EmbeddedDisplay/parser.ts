@@ -42,6 +42,12 @@ function isEmpty(obj: any): boolean {
   }
   return true;
 }
+
+// If property is empty string but has attribute, says isnt empty
+function isEmptyIgnoringAttributes(obj: any): boolean {
+  return Object.keys(obj ?? {}).every(key => key === "_attributes");
+}
+
 export function toArray(element?: ElementCompact): ElementCompact[] {
   let array = [];
   if (Array.isArray(element)) {
@@ -174,7 +180,10 @@ export function parseChildProps(
     // For each prop, convert the name and parse
     const newName = snakeCaseToCamelCase(key);
     if (newName && parser.hasOwnProperty(newName)) {
-      if (isEmpty(props[key]) && PARSE_EMPTY_STRINGS.includes(key)) {
+      if (
+        isEmptyIgnoringAttributes(props[key]) &&
+        PARSE_EMPTY_STRINGS.includes(key)
+      ) {
         obj[newName] = "";
       } else {
         const [, propParser] = parser[newName];
