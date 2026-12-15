@@ -158,7 +158,9 @@ function App({}) {
 
   return (
     <Provider store={store(config)}>
+      <ContextMenuProvider>
         // Your app goes here
+      <ContextMenuProvider>
     </Provider>
   );
 }
@@ -166,7 +168,23 @@ function App({}) {
 export default App;
 ```
 
-Now you can use cs-web-lib to display .bob files and see updates to PV values.
+Now you can use cs-web-lib to display .bob files and see updates to PV values. If you want to add extra options to the Context Menu, you can pass a list of objects to getExtraItems in the ContextMenuProvider e.g.
+
+```
+<ContextMenuProvider
+      getExtraItems={({ pvName }) =>
+        pvName
+          ? [
+              {
+                id: "new-item",
+                label: "My new item",
+                onSelect: () => <action here>
+              }
+            ]
+          : []
+      }
+    >
+```
 
 If you're making use of a widget such as the Image widget, you can provide a default disconnected symbol for this widget to use by creating a file `/public/images/disconnectedImage.svg`. If the stream fails to connect, it will instead show this image.
 

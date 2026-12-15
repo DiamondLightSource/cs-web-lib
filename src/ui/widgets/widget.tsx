@@ -3,13 +3,11 @@ import React, {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState
 } from "react";
 import log from "loglevel";
 import copyToClipboard from "clipboard-copy";
-
-import { ContextMenu } from "../components/ContextMenu/contextMenu";
-import ctxtClasses from "../components/ContextMenu/contextMenu.module.css";
 import tooltipClasses from "./tooltip.module.css";
 import { useMacros } from "../hooks/useMacros";
 import { useConnectionMultiplePv } from "../hooks/useConnection";
@@ -23,7 +21,11 @@ import { BorderStyle, newBorder } from "../../types/border";
 import { ColorUtils, newColor } from "../../types/color";
 import { OutlineContext } from "../../misc/outlineContext";
 import { ExitFileContext, FileContext } from "../../misc/fileContext";
-import { executeAction, WidgetAction, WidgetActions } from "./widgetActions";
+import {
+  executeAction,
+  getActionDescription,
+  WidgetActions
+} from "./widgetActions";
 import { Popover } from "react-tiny-popover";
 import { resolveTooltip } from "./tooltip";
 import { useScripts } from "../hooks/useScripts";
@@ -32,6 +34,11 @@ import { OPI_SIMPLE_PARSERS } from "./EmbeddedDisplay/opiParser";
 import { PositionPropNames, positionToCss } from "../../types/position";
 import { AlarmQuality, dTypeGetAlarm } from "../../types/dtypes";
 import { pvQualifiedName } from "../../types/pv";
+import {
+  ContextMenuItem,
+  PvMenuPayload,
+  useOpenContextMenu
+} from "../../misc/menuContext";
 
 const ALARM_SEVERITY_MAP = {
   [AlarmQuality.ALARM]: 1,
@@ -111,10 +118,11 @@ export const ConnectingComponent = (props: {
   component: React.FC<any>;
   widgetProps: ConnectingComponentWidgetProps;
   containerStyle: CSSProperties;
-  onContextMenu?: (e: React.MouseEvent) => void;
+  onContextMenu?: (e: React.MouseEvent, payload: PvMenuPayload) => void;
 }): JSX.Element => {
   const Component = props.component;
   const { id, alarmBorder = false, pvMetadataList } = props.widgetProps;
+  const { onContextMenu } = props;
 
   const pvName =
     pvMetadataList && pvMetadataList?.length > 0
@@ -161,6 +169,19 @@ export const ConnectingComponent = (props: {
     undefined
   );
 
+  const handleContextMenu = useMemo(
+    () =>
+      onContextMenu
+        ? (e: React.MouseEvent): void =>
+            onContextMenu(e, {
+              pvName: pvName ? pvQualifiedName(pvName) : undefined,
+              value: pvData?.[0]?.value,
+              widgetType: (props.widgetProps as any).type
+            })
+        : undefined,
+    [onContextMenu, pvName, pvData, props.widgetProps]
+  );
+
   let border = props.widgetProps.border;
   if (pvNames) {
     let alarmSeverity = AlarmQuality.VALID;
@@ -205,7 +226,7 @@ export const ConnectingComponent = (props: {
   const widgetDiv = useMemo(
     () => (
       <div
-        onContextMenu={props.onContextMenu}
+        onContextMenu={handleContextMenu}
         onMouseDown={mouseDown}
         onMouseUp={mouseUp}
         style={props.containerStyle}
@@ -214,7 +235,7 @@ export const ConnectingComponent = (props: {
         {component}
       </div>
     ),
-    [component, props.onContextMenu, mouseDown, mouseUp, props.containerStyle]
+    [component, handleContextMenu, mouseDown, mouseUp, props.containerStyle]
   );
 
   if (widgetTooltipProps.tooltip) {
@@ -266,51 +287,15 @@ export const Widget = (props: PVWidgetComponent): JSX.Element => {
 
   const files = useContext(FileContext);
   const exitContext = useContext(ExitFileContext);
-  const [contextOpen, setContextOpen] = useState(false);
+  const openMenu = useOpenContextMenu();
+  const actionsPresent = props.actions && props.actions.actions.length > 0;
+  const hasPv = (props.pvMetadataList?.length ?? 0) > 0;
 
   const [scriptProps, setScriptProps] = useState<{ [key: string]: any }>({
     position: {}
   });
 
   useScripts(props.scripts ?? [], id, scriptResponseCallback(setScriptProps));
-
-  const contextMenuTriggerCallback = useCallback(
-    (action: WidgetAction): void => {
-      executeAction(action, files, exitContext);
-      setContextOpen(false);
-    },
-    [files, exitContext, setContextOpen]
-  );
-
-  const [coords, setCoords] = useState<[number, number]>([0, 0]);
-  let onContextMenu: ((e: React.MouseEvent) => void) | undefined = undefined;
-  const actionsPresent = props.actions && props.actions.actions.length > 0;
-
-  if (actionsPresent) {
-    onContextMenu = (e: React.MouseEvent): void => {
-      e.preventDefault();
-      e.stopPropagation();
-      setContextOpen(contextOpen ? false : true);
-      setCoords([e.clientX, e.clientY]);
-    };
-  }
-  if (contextOpen) {
-    // Cancel menu with a click anywhere other than on a context menu
-    // item. If it is a context menu item then the menu will be
-    // cancelled after executing.
-    document.addEventListener(
-      "mousedown",
-      (event: MouseEvent) => {
-        if (event.target instanceof HTMLDivElement) {
-          if (event.target.classList.contains(ctxtClasses.customContextItem)) {
-            return;
-          }
-        }
-        setContextOpen(false);
-      },
-      { once: true }
-    );
-  }
 
   let tooltip = props.tooltip;
   // Set default tooltip only for PV-enabled widgets.
@@ -328,6 +313,8 @@ export const Widget = (props: PVWidgetComponent): JSX.Element => {
   const macroProps = useMacros(idProps);
   // Then rules
   const ruleProps = useRules(macroProps);
+  const actionsRef = useRef<WidgetActions | undefined>();
+  actionsRef.current = ruleProps.actions as WidgetActions | undefined;
 
   log.debug(`ruleProps ${ruleProps}`);
   log.debug(ruleProps);
@@ -352,21 +339,28 @@ export const Widget = (props: PVWidgetComponent): JSX.Element => {
     outlineOffset: showOutlines ? "-2px" : undefined
   };
 
+  const onContextMenu = useCallback(
+    (e: React.MouseEvent, payload: PvMenuPayload): void => {
+      if (e.shiftKey || !openMenu) return; // Shift right click gives normal browser menu
+      const actions = actionsRef.current?.actions ?? [];
+      const widgetItems: ContextMenuItem[] = actions.map((action, i) => ({
+        id: `action-${i}`,
+        label: getActionDescription(action),
+        onSelect: () => executeAction(action, files, exitContext)
+      }));
+      openMenu(e, payload, widgetItems);
+    },
+    [openMenu, files, exitContext]
+  );
+
   return (
-    <>
-      {actionsPresent && contextOpen && (
-        <ContextMenu
-          actions={ruleProps.actions as WidgetActions}
-          coordinates={coords}
-          triggerCallback={contextMenuTriggerCallback}
-        />
-      )}
-      <ConnectingComponent
-        component={baseWidget}
-        widgetProps={baseWidgetProps as ConnectingComponentWidgetProps}
-        containerStyle={containerStyle}
-        onContextMenu={onContextMenu}
-      />
-    </>
+    <ConnectingComponent
+      component={baseWidget}
+      widgetProps={baseWidgetProps as ConnectingComponentWidgetProps}
+      containerStyle={containerStyle}
+      onContextMenu={
+        openMenu && (actionsPresent || hasPv) ? onContextMenu : undefined
+      }
+    />
   );
 };
