@@ -91,7 +91,8 @@ export const ContextMenuProvider = ({
             id: "copy-pv-name",
             label: "Copy PV name",
             onSelect: () => {
-              void copyToClipboard(payload.pvName ?? "");
+              // Splice at the :// and take only PV name not protocol
+              void copyToClipboard(payload.pvName?.split("://")[1] ?? "");
             }
           },
           {
