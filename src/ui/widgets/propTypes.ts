@@ -135,6 +135,16 @@ export const AxisPropOpt = PropTypes.shape({
   scaleFont: FontPropOpt,
   onRight: BoolPropOpt
 });
+
+const StatePropOpt = PropTypes.shape({
+  value: FloatPropOpt,
+  label: StringPropOpt,
+  color: ColorPropOpt
+});
+const StateProp = StatePropOpt.isRequired;
+export const StatesProp = PropTypes.arrayOf(StateProp).isRequired;
+export const StatesPropOpt = PropTypes.arrayOf(StatePropOpt);
+
 export const AxisProp = AxisPropOpt.isRequired;
 
 export const MarkerProp = PropTypes.shape({
