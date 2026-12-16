@@ -164,6 +164,17 @@ export const SymbolComponent = (props: SymbolComponentProps): JSX.Element => {
       );
     }
   }
+  function onAuxClick(event: React.MouseEvent<HTMLDivElement>): void {
+    if (event.button !== 1) return;
+    if (newProps.actions !== undefined && enabled) {
+      executeActions(
+        newProps.actions as WidgetActions,
+        files,
+        exitContext,
+        parentMacros
+      );
+    }
+  }
 
   // Define label appearance
   let labelDiv;
@@ -179,6 +190,7 @@ export const SymbolComponent = (props: SymbolComponentProps): JSX.Element => {
         transparent
         imageFile={imageFile}
         onClick={onClick}
+        onAuxClick={onAuxClick}
         stretchToFit={preserveRatio ? false : true}
         overflow={true}
       />

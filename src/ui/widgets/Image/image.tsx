@@ -30,6 +30,7 @@ const ImageProps = {
   flipHorizontal: BoolPropOpt,
   flipVertical: BoolPropOpt,
   onClick: FuncPropOpt,
+  onAuxClick: FuncPropOpt,
   overflow: BoolPropOpt,
   backgroundColor: ColorPropOpt,
   transparent: BoolPropOpt,
@@ -46,6 +47,11 @@ export const ImageComponent = (props: ImageComponentProps): JSX.Element => {
   const onClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (props.onClick) {
       props.onClick(event);
+    }
+  };
+  const onAuxClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (props.onAuxClick) {
+      props.onAuxClick(event);
     }
   };
 
@@ -90,7 +96,7 @@ export const ImageComponent = (props: ImageComponentProps): JSX.Element => {
   // Symbol widget
   const ratio = imageFileName.includes(".svg") ? true : preserveRatio;
   return (
-    <Box sx={fullStyle} onClick={onClick}>
+    <Box sx={fullStyle} onClick={onClick} onAuxClick={onAuxClick}>
       <img
         className={classes.Image}
         src={imageFileName}
