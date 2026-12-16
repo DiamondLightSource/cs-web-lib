@@ -96,22 +96,21 @@ export const ByteMonitorComponent = (
   const ledArray: Array<JSX.Element> = [];
 
   dataValues.forEach((data: number, idx: number) => {
-    const styleTmp: CSSProperties = {};
+    const styleTmp: CSSProperties = {
+      backgroundColor: data
+        ? style?.customColors?.onColor
+        : style?.customColors?.offColor,
+      borderColor: style?.customColors?.borderColor,
+      borderWidth: `${borderWidth}px`
+    };
     // Set CSS formatting if vertically or horizontally aligned
     if (horizontal) {
       styleTmp.display = "inline-block";
-      styleTmp["flexFlow"] = "row wrap";
-      styleTmp["marginRight"] = `-${borderWidth}px`;
+      styleTmp.flexFlow = "row wrap";
+      styleTmp.marginRight = `-${borderWidth}px`;
     } else {
-      styleTmp["marginBottom"] = `-${borderWidth}px`;
+      styleTmp.marginBottom = `-${borderWidth}px`;
     }
-    // Set color based on bit
-    styleTmp["backgroundColor"] = data
-      ? style?.customColors?.onColor
-      : style?.customColors?.offColor;
-    // Set border color and thickness
-    styleTmp["borderColor"] = style?.customColors?.borderColor;
-    styleTmp["borderWidth"] = `${borderWidth}px`;
     // Set shape as square or circular
     if (square) {
       styleTmp.width = `${bitWidth + borderWidth}px`;
@@ -123,22 +122,21 @@ export const ByteMonitorComponent = (
         ? `${bitWidth + borderWidth}px`
         : `${bitHeight + borderWidth}px`;
       styleTmp.height = styleTmp.width;
-      styleTmp["borderRadius"] = "50%";
+      styleTmp.borderRadius = "50%";
     }
     // Add 3D effect
     if (effect3d) {
       // For ellipse, border is different in 3D. For square it is the same
       // but the LED has a shadow
-      styleTmp["backgroundImage"] =
-        `radial-gradient(circle at top left, white, ${
-          data ? style?.customColors?.onColor : style?.customColors?.offColor
-        })`;
+      styleTmp.backgroundImage = `radial-gradient(circle at top left, white, ${
+        data ? style?.customColors?.onColor : style?.customColors?.offColor
+      })`;
       if (!square) {
-        styleTmp["borderColor"] = "transparent";
-        styleTmp["backgroundImage"] +=
+        styleTmp.borderColor = "transparent";
+        styleTmp.backgroundImage +=
           ", radial-gradient(circle at top left, black,white)";
-        styleTmp["backgroundOrigin"] = "border-box";
-        styleTmp["backgroundClip"] = "padding-box, border-box";
+        styleTmp.backgroundOrigin = "border-box";
+        styleTmp.backgroundClip = "padding-box, border-box";
       }
     }
     const className = classes.Bit;
@@ -156,7 +154,8 @@ export const ByteMonitorComponent = (
       style={{
         height: "100%",
         width: "100%",
-        display: visible ? "flex" : "none"
+        display: visible ? "flex" : "none",
+        flexDirection: horizontal ? "row" : "column"
       }}
     >
       {ledArray}
