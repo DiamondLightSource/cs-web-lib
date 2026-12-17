@@ -6,10 +6,10 @@ import {
   FloatPropOpt,
   ColorPropOpt,
   BoolPropOpt,
-  PointsProp,
   MacrosPropOpt,
   IntPropOpt,
-  StringPropOpt
+  StringPropOpt,
+  PointsPropOpt
 } from "../propTypes";
 import { registerWidget } from "../register";
 import { Point } from "../../../types/points";
@@ -20,7 +20,7 @@ import { generateUUID } from "../../../misc/stringUtils";
 const widgetName = "line";
 
 const LineProps = {
-  points: PointsProp,
+  points: PointsPropOpt,
   macros: MacrosPropOpt,
   lineWidth: FloatPropOpt,
   lineColor: ColorPropOpt,
